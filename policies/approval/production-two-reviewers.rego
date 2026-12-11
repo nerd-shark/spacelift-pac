@@ -20,10 +20,9 @@ requires_approval if input.run.type == "TASK"
 
 approve if not requires_approval
 
-approvals := input.reviews.current.approvals
-
+# Two approvals and no rejections.
 approve if {
-	count(approvals) > 1
+	count(input.reviews.current.approvals) > 1
 	count(input.reviews.current.rejections) == 0
 }
 
@@ -33,7 +32,7 @@ approve if {
 # fields exist only when a user with a resolved identity started the run, so
 # machine-triggered runs never trip this.
 reject if {
-	some approval in approvals
+	some approval in input.reviews.current.approvals
 	approval.identity.ulid == input.run.creator_session.identity.ulid
 }
 
