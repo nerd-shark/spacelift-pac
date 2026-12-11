@@ -17,7 +17,7 @@ Policies that only need to know *what* changes (deletions, drift) read `input.sp
 | [require-tags-terraform](policies/plan/require-tags-terraform.rego) | PLAN | Terraform, OpenTofu | `autoattach:*` | New resources need `team`, `environment` and `cost-center` tags. Fails pull request runs, warns on tracked runs. |
 | [require-tags-terragrunt](policies/plan/require-tags-terragrunt.rego) | PLAN | Terragrunt | `autoattach:*` | The same rule, checked per Terragrunt project. |
 | [require-tags-pulumi](policies/plan/require-tags-pulumi.rego) | PLAN | Pulumi | `autoattach:*` | The same rule against `pulumi preview` steps, with a list of types that must carry tags. |
-| [tag-coverage-warning](policies/plan/tag-coverage-warning.rego) | PLAN | All | `autoattach:*` | Warns on stacks no tag rule can read: CloudFormation, Kubernetes, Ansible. |
+| [tag-coverage-warning](policies/plan/tag-coverage-warning.rego) | PLAN | All | `autoattach:*` | Warns on stacks no tag rule here reads: CloudFormation, Kubernetes, Ansible. |
 | [drift-reconciliation-review](policies/plan/drift-reconciliation-review.rego) | PLAN | All | `autoattach:*` | Drift runs that would change resources stop for a human, in case a manual fix belongs in code. |
 | [protect-stateful-resources](policies/plan/protect-stateful-resources.rego) | PLAN | All | `autoattach:production` | Blocks deleting databases, buckets and file systems unless the stack has an unexpired exception label. |
 | [cloudformation-replacement-review](policies/plan/cloudformation-replacement-review.rego) | PLAN | CloudFormation | `autoattach:production` | Replacements and deletions in the change set stop for review. |
@@ -79,7 +79,7 @@ The `sample` rules capture violating evaluations for the Spacelift policy workbe
 
 ## Known limits
 
-- **CloudFormation tags.** Change sets carry no resource property values, so no plan policy can check CloudFormation tags. Check templates with [cfn-guard](https://github.com/aws-cloudformation/cloudformation-guard) in CI, or set stack-level tags, which CloudFormation propagates to supported resources.
+- **CloudFormation tags.** AWS only includes property values in a change set (`ResourceChange.AfterContext`) when it is described with `IncludePropertyValues`, and Spacelift's docs don't say whether its plan input carries them. Check a sampled CloudFormation run in the policy workbench for `AfterContext` before writing a tag rule against it. Until then, check templates with [cfn-guard](https://github.com/aws-cloudformation/cloudformation-guard) in CI, or set stack-level tags, which CloudFormation propagates to supported resources.
 - **Pulumi type list.** Pulumi only sends the inputs a program set, so an untagged resource has no `tags` key at all. The rule checks every resource that set tags plus the types listed in `must_tag`; extend that list for your estate.
 - **Kubernetes vendor name.** `kubernetes-deletion-review` matches `entity_vendor` case-insensitively against `kubernetes`. Confirm the value against a sampled run in the policy workbench before relying on it.
 - **Sanitized values.** Spacelift hashes string values in plan inputs. These policies compare keys and enum fields only; to compare a value with a literal, wrap the literal in the `sanitized()` helper.

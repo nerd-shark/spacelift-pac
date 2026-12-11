@@ -85,7 +85,7 @@ resource "spacelift_stack" "billing_cloudformation" {
   }
 
   name         = "billing-production"
-  description  = "CloudFormation. No tag rule can read change sets, so tag-coverage-warning flags it; replacements stop for review."
+  description  = "CloudFormation. No tag rule here reads change sets, so tag-coverage-warning flags it; replacements stop for review."
   repository   = var.example_repository
   branch       = var.example_branch
   project_root = "cloudformation/billing"

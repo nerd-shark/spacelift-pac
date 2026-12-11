@@ -10,9 +10,12 @@
 # CloudFormation surprise, so the policy warns. On an autodeploy stack a warning
 # stops a tracked run for review; on a pull request it shows in the run output.
 #
-# Change sets carry no resource property values, so this vendor cannot get a
-# tagging rule like the Terraform and Pulumi ones. Check tags in the template
-# with cfn-guard in CI, or set stack-level tags, which CloudFormation propagates.
+# No tag rule here: AWS only puts property values in a change set
+# (ResourceChange.AfterContext) when it is described with IncludePropertyValues,
+# and Spacelift's docs don't say whether its input includes them. Look for
+# AfterContext in a sampled run in the policy workbench before writing one;
+# until then, check tags in the template with cfn-guard in CI, or set
+# stack-level tags, which CloudFormation propagates.
 package spacelift
 
 replacing := {"True", "Conditional"}
