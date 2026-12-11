@@ -1,0 +1,48 @@
+name: Test policies
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  policies:
+    name: OPA check and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: open-policy-agent/setup-opa@v2
+        with:
+          version: 1.23.2
+
+      - name: Check syntax
+        run: |
+          find policies -name '*.rego' ! -name '*_test.rego' -print0 | xargs -0 -n1 opa check --strict
+
+      # Every policy is package spacelift, so each one is tested on its own.
+      - name: Run tests
+        run: |
+          status=0
+          for test in $(find policies -name '*_test.rego' | sort); do
+            opa test -v "$test" "${test%_test.rego}.rego" testdata || status=1
+          done
+          exit $status
+
+  terraform:
+    name: Terraform fmt and validate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: hashicorp/setup-terraform@v3
+
+      - name: Format
+        run: terraform fmt -check -recursive
+
+      - name: Validate
+        run: |
+          for dir in spacelift examples/terraform-aws; do
+            terraform -chdir="$dir" init -backend=false -input=false
+            terraform -chdir="$dir" validate
+          done
