@@ -94,3 +94,7 @@ The `sample` rules capture violating evaluations for the Spacelift policy workbe
 - [AWS CloudFormation Change](https://docs.aws.amazon.com/AWSCloudFormation/latest/APIReference/API_Change.html): the change set shape behind `input.cloudformation.changes`
 - [spacelift_policy](https://github.com/spacelift-io/terraform-provider-spacelift/blob/main/docs/resources/policy.md) and [spacelift_stack](https://github.com/spacelift-io/terraform-provider-spacelift/blob/main/docs/resources/stack.md) in the Terraform provider
 - [Spacelift policy example library](https://github.com/spacelift-io/spacelift-policies-example-library): the test-beside-the-policy layout this repo follows; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
+
+## License
+
+[MIT](LICENSE). Two approval policies are adapted from Spacelift's MIT-licensed example library; their notice is in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
